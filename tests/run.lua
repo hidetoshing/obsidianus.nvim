@@ -6,6 +6,7 @@ local specs = {
   "tests.spec.cli_spec",
   "tests.spec.vault_spec",
   "tests.spec.commands_spec",
+  "tests.spec.wikilink_spec",
 }
 
 local total = 0

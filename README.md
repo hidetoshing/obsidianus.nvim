@@ -104,6 +104,12 @@ Phase 1 includes a lightweight completion scaffold:
 - markdown note paths are cached per vault
 - `[[` completion is exposed through `completefunc`
 - cache refresh hooks run on `BufEnter` and `BufWritePost` for markdown files
+- `[[...]]` is highlighted in markdown buffers
+- `gx` jumps to a WikiLink target when the cursor is on `[[...]]`
+- `gx` can jump to `[[note#Heading]]` headings when they exist
+- nested heading paths such as `[[note#Parent#Child]]` are resolved
+- `gx` creates missing target notes through the CLI before opening them
+- `[[missing-note#Heading]]` seeds the new note with matching markdown headings
 
 This is intentionally minimal and meant to be replaced or extended later by a dedicated `nvim-cmp` source or richer completion flow.
 

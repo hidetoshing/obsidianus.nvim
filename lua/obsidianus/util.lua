@@ -227,6 +227,44 @@ function M.edit_and_write(path)
   return pcall(vim.cmd.write)
 end
 
+function M.read_file(path)
+  local fd, err = vim.uv.fs_open(path, "r", 438)
+  if not fd then
+    return nil, err
+  end
+
+  local stat, stat_err = vim.uv.fs_fstat(fd)
+  if not stat then
+    vim.uv.fs_close(fd)
+    return nil, stat_err
+  end
+
+  local content, read_err = vim.uv.fs_read(fd, stat.size, 0)
+  vim.uv.fs_close(fd)
+
+  if content == nil then
+    return nil, read_err
+  end
+
+  return content
+end
+
+function M.write_file(path, content)
+  local fd, err = vim.uv.fs_open(path, "w", 420)
+  if not fd then
+    return false, err
+  end
+
+  local ok, write_err = vim.uv.fs_write(fd, content or "", 0)
+  vim.uv.fs_close(fd)
+
+  if not ok then
+    return false, write_err
+  end
+
+  return true
+end
+
 function M.basename(path)
   return path and vim.fs.basename(path) or nil
 end
