@@ -68,6 +68,21 @@ return {
     end,
   },
   {
+    name = "wikilink.setup_buffer defines wikilinks as a standalone syntax region",
+    run = function()
+      helper.unload("obsidianus")
+
+      local wikilink = require("obsidianus.wikilink")
+      wikilink.setup_buffer(0)
+
+      local output = vim.api.nvim_exec2("syntax list ObsidianusWikiLink", { output = true }).output
+      helper.assert_truthy(string.find(output, "start=/\\[\\[/", 1, true))
+      helper.assert_truthy(string.find(output, "end=/\\]\\]/", 1, true))
+      helper.assert_truthy(string.find(output, "contains=NONE", 1, true))
+      helper.assert_falsy(output:match(" match "))
+    end,
+  },
+  {
     name = "wikilink.jump_under_cursor opens resolved link targets",
     run = function()
       helper.unload("obsidianus")

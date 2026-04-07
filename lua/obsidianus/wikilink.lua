@@ -392,7 +392,7 @@ function M.setup_buffer(bufnr)
 
   vim.cmd.highlight({ "default", "link", "ObsidianusWikiLink", "Underlined" })
   vim.api.nvim_buf_call(bufnr, function()
-    vim.cmd([[syntax match ObsidianusWikiLink /\[\[[^][\r\n]\+\]\]/]])
+    vim.cmd([[syntax region ObsidianusWikiLink start=/\[\[/ end=/\]\]/ oneline keepend contains=NONE]])
   end)
 
   vim.keymap.set("n", "gx", function()
