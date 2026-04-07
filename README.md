@@ -46,7 +46,7 @@ Available options:
 
 - `default_vault`: explicit fallback path when vault resolution fails everywhere else
 - `templates_dir`: template directory name or relative path for future expansion
-- `picker`: currently only `"telescope"` is supported in Phase 1
+- `picker`: currently only `"telescope"` is supported
 - `notes_subdir`: default relative location suggested for new note paths
 
 ## Commands
@@ -90,7 +90,7 @@ The plugin validates that the resolved path exists before using it and tries to 
 
 Telescope-specific code is isolated under `lua/obsidianus/telescope.lua`.
 
-Current Phase 1 Telescope integrations:
+Current Telescope integrations:
 
 - template picker
 - note finder picker
@@ -98,8 +98,6 @@ Current Phase 1 Telescope integrations:
 If Telescope is not installed, the plugin still loads, but picker-based commands fail with a direct error message instead of breaking startup.
 
 ## WikiLink Completion
-
-Phase 1 includes a lightweight completion scaffold:
 
 - markdown note paths are cached per vault
 - `[[` completion is exposed through `completefunc`
@@ -112,24 +110,13 @@ Phase 1 includes a lightweight completion scaffold:
 - `[[missing-note#Heading]]` seeds the new note with matching markdown headings
 - outside WikiLinks, `gx` falls back to the existing Neovim behavior
 
-This is intentionally minimal and meant to be replaced or extended later by a dedicated `nvim-cmp` source or richer completion flow.
-
 ## Current Limitations
 
 - CLI behavior depends on the installed Obsidian version and local environment
-- `daily` path resolution is defensive, but still limited by CLI output shape
 - index synchronization is not forced on `BufWritePost`
 - completion is still an initial scaffold, not a full semantic note source
 - `template` and `find` currently require Telescope and do not yet fall back to `vim.ui.select`
 - `search` currently favors a simple quickfix flow over richer structured rendering
-
-## TODO
-
-- `vim.ui.select` fallback for picker commands
-- `nvim-cmp` source integration
-- richer `search` result presentation
-- more reliable `daily` path resolution
-- WikiLink, tag, and callout UI improvements
 
 ## Tests
 
