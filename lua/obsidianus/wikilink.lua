@@ -334,15 +334,26 @@ function M.create_missing_note(target, opts)
   return absolute_path
 end
 
-local function fallback_gx()
+local function fallback_gx(bufnr)
+  bufnr = bufnr or 0
+
+  vim.b[bufnr].obsidianus_wikilink_setup = nil
+  pcall(vim.keymap.del, "n", "gx", { buffer = bufnr })
+
+  vim.schedule(function()
+    if vim.api.nvim_buf_is_valid(bufnr) then
+      M.setup_buffer(bufnr)
+    end
+  end)
+
   local keys = vim.api.nvim_replace_termcodes("gx", true, false, true)
-  vim.api.nvim_feedkeys(keys, "n", false)
+  vim.api.nvim_feedkeys(keys, "m", false)
 end
 
 function M.jump_under_cursor()
   local link = M.link_at_cursor(0)
   if not link or (not link.target and not link.heading) then
-    fallback_gx()
+    fallback_gx(0)
     return
   end
 

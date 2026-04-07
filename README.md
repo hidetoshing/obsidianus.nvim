@@ -110,6 +110,7 @@ Phase 1 includes a lightweight completion scaffold:
 - nested heading paths such as `[[note#Parent#Child]]` are resolved
 - `gx` creates missing target notes through the CLI before opening them
 - `[[missing-note#Heading]]` seeds the new note with matching markdown headings
+- outside WikiLinks, `gx` falls back to the existing Neovim behavior
 
 This is intentionally minimal and meant to be replaced or extended later by a dedicated `nvim-cmp` source or richer completion flow.
 

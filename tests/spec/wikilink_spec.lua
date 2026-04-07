@@ -136,6 +136,67 @@ return {
     end,
   },
   {
+    name = "wikilink.jump_under_cursor falls back to the original gx mapping outside wikilinks",
+    run = function()
+      helper.unload("obsidianus")
+
+      local setup_spy = helper.spy()
+      local original_win_get_cursor = vim.api.nvim_win_get_cursor
+      local original_get_lines = vim.api.nvim_buf_get_lines
+      local original_feedkeys = vim.api.nvim_feedkeys
+      local original_schedule = vim.schedule
+      local original_keymap_del = vim.keymap.del
+      local original_buf_is_valid = vim.api.nvim_buf_is_valid
+      local feedkeys_calls = {}
+      local keymap_del_calls = {}
+
+      vim.api.nvim_win_get_cursor = function()
+        return { 1, 3 }
+      end
+
+      vim.api.nvim_buf_get_lines = function(_, start, stop)
+        helper.assert_eq(start, 0)
+        helper.assert_eq(stop, 1)
+        return { "plain text" }
+      end
+
+      vim.api.nvim_feedkeys = function(keys, mode, escape_ks)
+        table.insert(feedkeys_calls, { keys, mode, escape_ks })
+      end
+
+      vim.schedule = function(cb)
+        cb()
+      end
+
+      vim.keymap.del = function(mode, lhs, opts)
+        table.insert(keymap_del_calls, { mode, lhs, opts })
+      end
+
+      vim.api.nvim_buf_is_valid = function(bufnr)
+        return bufnr == 0
+      end
+
+      local wikilink = require("obsidianus.wikilink")
+      wikilink.setup_buffer = setup_spy
+      wikilink.jump_under_cursor()
+
+      vim.api.nvim_win_get_cursor = original_win_get_cursor
+      vim.api.nvim_buf_get_lines = original_get_lines
+      vim.api.nvim_feedkeys = original_feedkeys
+      vim.schedule = original_schedule
+      vim.keymap.del = original_keymap_del
+      vim.api.nvim_buf_is_valid = original_buf_is_valid
+
+      helper.assert_eq(keymap_del_calls[1][1], "n")
+      helper.assert_eq(keymap_del_calls[1][2], "gx")
+      helper.assert_eq(keymap_del_calls[1][3], { buffer = 0 })
+      helper.assert_eq(feedkeys_calls[1][1], "gx")
+      helper.assert_eq(feedkeys_calls[1][2], "m")
+      helper.assert_eq(feedkeys_calls[1][3], false)
+      helper.assert_eq(setup_spy.calls[1][1], 0)
+    end,
+  },
+  {
     name = "wikilink.jump_under_cursor moves to a heading after opening the note",
     run = function()
       helper.unload("obsidianus")
